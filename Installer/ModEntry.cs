@@ -24,7 +24,7 @@ internal sealed class ModEntry : Mod
 
     private void Install()
     {
-        string? modsRoot = Directory.GetParent(Constants.ModPath)?.FullName;
+        string? modsRoot = Directory.GetParent(Helper.DirectoryPath)?.FullName;
         if (string.IsNullOrWhiteSpace(modsRoot) || !Directory.Exists(modsRoot))
             throw new InvalidOperationException("Could not resolve the active Mods directory.");
 
