@@ -35,6 +35,14 @@ internal sealed class ModEntry : Mod
             new("Stardew Valley Expanded Code", "FlashShifter.SVECode", "SVERussianInstaller.Resources.code.ru.json")
         };
 
+        // SMAPI accepts JSON manifests with comments and trailing commas.
+        // Match that compatibility when reading the existing SVE manifests.
+        var manifestOptions = new JsonDocumentOptions
+        {
+            AllowTrailingCommas = true,
+            CommentHandling = JsonCommentHandling.Skip
+        };
+
         var validated = new List<(Target Target, string File, byte[] Content)>();
         foreach (Target target in targets)
         {
@@ -46,7 +54,7 @@ internal sealed class ModEntry : Mod
             if (!File.Exists(manifestPath))
                 throw new FileNotFoundException($"Missing manifest for {target.Folder}.", manifestPath);
 
-            using JsonDocument manifest = JsonDocument.Parse(File.ReadAllBytes(manifestPath));
+            using JsonDocument manifest = JsonDocument.Parse(File.ReadAllBytes(manifestPath), manifestOptions);
             string id = GetString(manifest.RootElement, "UniqueID");
             string version = GetString(manifest.RootElement, "Version");
             if (id != target.UniqueId)
