@@ -21,6 +21,17 @@ jobs:
           test -s Installer/Resources/code.ru.json || { echo "::error::Missing Installer/Resources/code.ru.json; upload SVE_RU_1.15.11_assets.zip to the repository root."; exit 1; }
           test -s Installer/Resources/grandpasfarm.ru.json || { echo "::error::Missing Installer/Resources/grandpasfarm.ru.json."; exit 1; }
           python -m json.tool Installer/Resources/grandpasfarm.ru.json > /dev/null
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("Installer/Resources/grandpasfarm.ru.json").read_text(encoding="utf-8"))
+          assert len(data) == 91, f"Expected all 91 Grandpa's Farm localization keys, got {len(data)}"
+          required = ["Expansion.Order.01", "Expansion.Order.02", "Expansion.Order.03",
+                      "Morris.Order.01", "Morris.Order.02", "Morris.Order.03"]
+          missing = [key for key in required if key not in data]
+          assert not missing, f"Missing expansion quest keys: {missing}"
+          print(f"Validated {len(data)} Grandpa's Farm Russian strings.")
+          PY
       - name: Set up SMAPI build environment (.NET 6 + reference assemblies)
         uses: Pathoschild/SMAPI-ModBuildWorkflow/add-build-environment@v1
       - name: Build installer and ZIP
