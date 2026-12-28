@@ -18,7 +18,7 @@ internal sealed class ModEntry : Mod
         catch (Exception ex)
         {
             Monitor.Log($"INSTALLATION STOPPED: {ex.Message}", LogLevel.Error);
-            Monitor.Log("No save files or other SVE files are intentionally modified.", LogLevel.Warn);
+            Monitor.Log("No save files or other SVE/Grandpa's Farm files are intentionally modified.", LogLevel.Warn);
         }
     }
 
@@ -32,11 +32,11 @@ internal sealed class ModEntry : Mod
         Target[] targets =
         {
             new("[CP] Stardew Valley Expanded", "FlashShifter.StardewValleyExpandedCP", "SVERussianInstaller.Resources.cp.ru.json"),
-            new("Stardew Valley Expanded Code", "FlashShifter.SVECode", "SVERussianInstaller.Resources.code.ru.json")
+            new("Stardew Valley Expanded Code", "FlashShifter.SVECode", "SVERussianInstaller.Resources.code.ru.json"),
+            new("[CP] Grandpa's Farm", "FlashShifter.GrandpasFarm", "SVERussianInstaller.Resources.grandpasfarm.ru.json")
         };
 
         // SMAPI accepts JSON manifests with comments and trailing commas.
-        // Match that compatibility when reading the existing SVE manifests.
         var manifestOptions = new JsonDocumentOptions
         {
             AllowTrailingCommas = true,
@@ -48,7 +48,7 @@ internal sealed class ModEntry : Mod
         {
             string folder = SafeCombine(root, target.Folder);
             if (!Directory.Exists(folder))
-                throw new DirectoryNotFoundException($"Required SVE folder is missing: {target.Folder}.");
+                throw new DirectoryNotFoundException($"Required mod folder is missing: {target.Folder}.");
 
             string manifestPath = SafeCombine(folder, "manifest.json");
             if (!File.Exists(manifestPath))
@@ -57,7 +57,7 @@ internal sealed class ModEntry : Mod
             using JsonDocument manifest = JsonDocument.Parse(File.ReadAllBytes(manifestPath), manifestOptions);
             string id = GetString(manifest.RootElement, "UniqueID");
             string version = GetString(manifest.RootElement, "Version");
-            if (id != target.UniqueId)
+            if (!string.Equals(id, target.UniqueId, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException($"Unexpected UniqueID in {target.Folder}: {id}.");
             if (version != ExpectedVersion)
                 throw new InvalidDataException($"{target.Folder} is version {version}; expected {ExpectedVersion}.");
@@ -78,7 +78,7 @@ internal sealed class ModEntry : Mod
         var staged = new List<Prepared>();
         try
         {
-            // Prepare both files before replacing either one.
+            // Prepare all three files before replacing any of them.
             foreach (var item in validated)
             {
                 bool changed = !File.ReadAllBytes(item.File).AsSpan().SequenceEqual(item.Content);
@@ -103,7 +103,7 @@ internal sealed class ModEntry : Mod
                 Monitor.Log($"Updated only {item.Folder}/i18n/ru.json.", LogLevel.Info);
             }
 
-            Monitor.Log("SUCCESS: both Russian localization files are current. Restart the game and load your existing farm; the save was not modified.", LogLevel.Info);
+            Monitor.Log("SUCCESS: both SVE components and Grandpa's Farm Russian localization files are current. Restart the game and load your existing farm; the save was not modified.", LogLevel.Info);
         }
         finally
         {
