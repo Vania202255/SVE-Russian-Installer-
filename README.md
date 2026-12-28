@@ -4,7 +4,7 @@ SMAPI installer for the Russian localization of **Stardew Valley Expanded 1.15.1
 
 ## Exact scope
 
-The installer validates all three installed components and updates only these localization files:
+The installer validates all three installed components and updates only these localization files. The two SVE resources are the maintained Russian translations bundled in `SVE_RU_1.15.11_assets.zip`; Grandpa's Farm receives a complete 91-key Russian translation:
 
 - `Mods/[CP] Stardew Valley Expanded/i18n/ru.json`
 - `Mods/Stardew Valley Expanded Code/i18n/ru.json`
@@ -22,13 +22,9 @@ The installer does not access or modify save files, farm data, game content, SVE
 
 After SMAPI reports success, restart the game and load your existing farm. The localization is loaded by Content Patcher; the save itself does not need conversion.
 
-## Grandpa's Farm quest localization
+## Full Grandpa's Farm localization
 
-Includes Russian translations for the three Lewis farmland-expansion quest strings:
-
-- `Expansion.Order.01`
-- `Expansion.Order.02`
-- `Expansion.Order.03`
+The embedded `grandpasfarm.ru.json` translates all **91** user-facing localization keys from the 1.15.11 `i18n/default.json`, including configuration names and descriptions, farm text, quests, events, dialogue, and both Lewis and Morris land-expansion orders. The installer validates the full 91-key resource before writing it. It preserves game tokens and dialogue control codes such as `@`, `%farm`, `$b`, `$0`, and `#$e`.
 
 ## Build
 
