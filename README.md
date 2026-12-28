@@ -4,11 +4,11 @@ SMAPI installer for the Russian localization of **Stardew Valley Expanded 1.15.1
 
 ## Exact scope
 
-The installer validates all three installed components and replaces only these existing files:
+The installer validates all three installed components and updates only these localization files:
 
 - `Mods/[CP] Stardew Valley Expanded/i18n/ru.json`
 - `Mods/Stardew Valley Expanded Code/i18n/ru.json`
-- `Mods/[CP] Grandpa's Farm/i18n/ru.json`
+- `Mods/[CP] Grandpa's Farm/i18n/ru.json` (created if the folder or file is absent)
 
 Required manifest IDs and versions:
 
@@ -16,9 +16,9 @@ Required manifest IDs and versions:
 - `FlashShifter.SVECode` — `1.15.11`
 - `FlashShifter.GrandpasFarm` — `1.15.11`
 
-All component manifests and all three existing target files are checked before any replacement begins. If a component, manifest, existing `ru.json`, or expected version is missing or differs, installation stops.
+All component manifests and the SVE target files are checked before any replacement begins. The SVE `ru.json` files must already exist. Grandpa's Farm is validated by its exact manifest ID and version; its `i18n` directory and `ru.json` are created when absent. If a component, manifest, required SVE file, or expected version is missing or differs, installation stops before changing localization files.
 
-The installer does not access or modify save files, farm data, game content, SVE assemblies, or other localization files. It creates no persistent extra folders. Temporary staging files are removed after use.
+The installer does not access or modify save files, farm data, game content, SVE assemblies, or other localization files. It creates only the missing Grandpa's Farm `i18n` directory and `ru.json` when needed. Temporary staging files are removed after use.
 
 After SMAPI reports success, restart the game and load your existing farm. The localization is loaded by Content Patcher; the save itself does not need conversion.
 
