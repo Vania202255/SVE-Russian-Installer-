@@ -1,8 +1,8 @@
 {
   "Name": "SVE Russian Translation Installer",
   "Author": "Vania202255",
-  "Version": "1.0.2",
-  "Description": "Safely updates Russian localization files for Stardew Valley Expanded 1.15.11 and Grandpa's Farm 1.15.11.",
+  "Version": "1.0.3",
+  "Description": "Safely updates SVE 1.15.11 Russian localization and creates Grandpa's Farm 1.15.11 i18n/ru.json when missing.",
   "UniqueID": "Vania202255.SVERussianInstaller",
   "EntryDll": "SVERussianInstaller.dll",
   "MinimumApiVersion": "4.0.0"
