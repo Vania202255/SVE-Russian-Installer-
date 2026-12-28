@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <RootNamespace>SVERussianInstaller</RootNamespace>
+    <AssemblyName>SVERussianInstaller</AssemblyName>
+    <Version>1.0.0</Version>
+    <EnableModDeploy>false</EnableModDeploy>
+    <EnableModZip>true</EnableModZip>
+    <ModFolderName>SVE Russian Translation Installer</ModFolderName>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Pathoschild.Stardew.ModBuildConfig" Version="4.3.2" />
+    <None Update="manifest.json" CopyToOutputDirectory="Always" />
+    <EmbeddedResource Include="Resources/cp.ru.json" LogicalName="SVERussianInstaller.Resources.cp.ru.json" />
+    <EmbeddedResource Include="Resources/code.ru.json" LogicalName="SVERussianInstaller.Resources.code.ru.json" />
+  </ItemGroup>
+</Project>
