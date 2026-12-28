@@ -3,7 +3,7 @@
     <TargetFramework>net6.0</TargetFramework>
     <RootNamespace>SVERussianInstaller</RootNamespace>
     <AssemblyName>SVERussianInstaller</AssemblyName>
-    <Version>1.0.0</Version>
+    <Version>1.0.2</Version>
     <EnableModDeploy>false</EnableModDeploy>
     <EnableModZip>true</EnableModZip>
     <ModFolderName>SVE Russian Translation Installer</ModFolderName>
@@ -19,6 +19,9 @@
       <WithCulture>false</WithCulture>
     </EmbeddedResource>
     <EmbeddedResource Include="Resources/code.ru.json" LogicalName="SVERussianInstaller.Resources.code.ru.json">
+      <WithCulture>false</WithCulture>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources/grandpasfarm.ru.json" LogicalName="SVERussianInstaller.Resources.grandpasfarm.ru.json">
       <WithCulture>false</WithCulture>
     </EmbeddedResource>
   </ItemGroup>
