@@ -15,7 +15,11 @@
   <ItemGroup>
     <PackageReference Include="Pathoschild.Stardew.ModBuildConfig" Version="4.3.2" />
     <None Update="manifest.json" CopyToOutputDirectory="Always" />
-    <EmbeddedResource Include="Resources/cp.ru.json" LogicalName="SVERussianInstaller.Resources.cp.ru.json" />
-    <EmbeddedResource Include="Resources/code.ru.json" LogicalName="SVERussianInstaller.Resources.code.ru.json" />
+    <EmbeddedResource Include="Resources/cp.ru.json" LogicalName="SVERussianInstaller.Resources.cp.ru.json">
+      <WithCulture>false</WithCulture>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources/code.ru.json" LogicalName="SVERussianInstaller.Resources.code.ru.json">
+      <WithCulture>false</WithCulture>
+    </EmbeddedResource>
   </ItemGroup>
 </Project>
