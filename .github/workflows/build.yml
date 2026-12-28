@@ -19,6 +19,8 @@ jobs:
           fi
           test -s Installer/Resources/cp.ru.json || { echo "::error::Missing Installer/Resources/cp.ru.json; upload SVE_RU_1.15.11_assets.zip to the repository root."; exit 1; }
           test -s Installer/Resources/code.ru.json || { echo "::error::Missing Installer/Resources/code.ru.json; upload SVE_RU_1.15.11_assets.zip to the repository root."; exit 1; }
+          test -s Installer/Resources/grandpasfarm.ru.json || { echo "::error::Missing Installer/Resources/grandpasfarm.ru.json."; exit 1; }
+          python -m json.tool Installer/Resources/grandpasfarm.ru.json > /dev/null
       - name: Set up SMAPI build environment (.NET 6 + reference assemblies)
         uses: Pathoschild/SMAPI-ModBuildWorkflow/add-build-environment@v1
       - name: Build installer and ZIP
