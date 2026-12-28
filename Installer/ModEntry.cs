@@ -8,8 +8,8 @@ namespace SVERussianInstaller;
 internal sealed class ModEntry : Mod
 {
     private const string ExpectedVersion = "1.15.11";
-    private sealed record Target(string Folder, string UniqueId, string ResourceName);
-    private sealed record Prepared(string Folder, string Path, string TempPath, bool Changed);
+    private sealed record Target(string Folder, string UniqueId, string ResourceName, bool CreateIfMissing = false);
+    private sealed record Prepared(string Folder, string Path, string TempPath, bool Changed, string ParentDirectory, bool CreatedDirectory);
 
     public override void Entry(IModHelper helper)
     {
@@ -33,7 +33,7 @@ internal sealed class ModEntry : Mod
         {
             new("[CP] Stardew Valley Expanded", "FlashShifter.StardewValleyExpandedCP", "SVERussianInstaller.Resources.cp.ru.json"),
             new("Stardew Valley Expanded Code", "FlashShifter.SVECode", "SVERussianInstaller.Resources.code.ru.json"),
-            new("[CP] Grandpa's Farm", "FlashShifter.GrandpasFarm", "SVERussianInstaller.Resources.grandpasfarm.ru.json")
+            new("[CP] Grandpa's Farm", "FlashShifter.GrandpasFarm", "SVERussianInstaller.Resources.grandpasfarm.ru.json", CreateIfMissing: true)
         };
 
         // SMAPI accepts JSON manifests with comments and trailing commas.
@@ -62,8 +62,9 @@ internal sealed class ModEntry : Mod
             if (version != ExpectedVersion)
                 throw new InvalidDataException($"{target.Folder} is version {version}; expected {ExpectedVersion}.");
 
-            string destination = SafeCombine(folder, Path.Combine("i18n", "ru.json"));
-            if (!File.Exists(destination))
+            string i18nDirectory = SafeCombine(folder, "i18n");
+            string destination = SafeCombine(i18nDirectory, "ru.json");
+            if (!target.CreateIfMissing && !File.Exists(destination))
                 throw new FileNotFoundException($"Existing ru.json is missing in {target.Folder}; no files were changed.", destination);
 
             byte[] bytes = ReadResource(target.ResourceName);
@@ -72,7 +73,8 @@ internal sealed class ModEntry : Mod
                 throw new InvalidDataException($"Embedded translation is invalid for {target.Folder}.");
 
             validated.Add((target, destination, bytes));
-            Monitor.Log($"Validated {id} {version} and existing ru.json.", LogLevel.Info);
+            string status = File.Exists(destination) ? "existing ru.json" : "new ru.json will be created";
+            Monitor.Log($"Validated {id} {version}; {status}.", LogLevel.Info);
         }
 
         var staged = new List<Prepared>();
@@ -81,15 +83,22 @@ internal sealed class ModEntry : Mod
             // Prepare all three files before replacing any of them.
             foreach (var item in validated)
             {
-                bool changed = !File.ReadAllBytes(item.File).AsSpan().SequenceEqual(item.Content);
-                string temp = Path.Combine(Path.GetDirectoryName(item.File)!, $".sve-ru-{Guid.NewGuid():N}.tmp");
+                string parent = Path.GetDirectoryName(item.File)!;
+                bool createdDirectory = !Directory.Exists(parent);
+                if (createdDirectory)
+                    Directory.CreateDirectory(parent);
+
+                bool exists = File.Exists(item.File);
+                bool changed = !exists || !File.ReadAllBytes(item.File).AsSpan().SequenceEqual(item.Content);
+                string temp = Path.Combine(parent, $".sve-ru-{Guid.NewGuid():N}.tmp");
+                var prepared = new Prepared(item.Target.Folder, item.File, temp, changed, parent, createdDirectory);
+                staged.Add(prepared);
                 if (changed)
                 {
                     using var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, FileOptions.WriteThrough);
                     stream.Write(item.Content, 0, item.Content.Length);
                     stream.Flush(true);
                 }
-                staged.Add(new Prepared(item.Target.Folder, item.File, temp, changed));
             }
 
             foreach (Prepared item in staged)
@@ -111,6 +120,13 @@ internal sealed class ModEntry : Mod
             {
                 try { if (File.Exists(item.TempPath)) File.Delete(item.TempPath); }
                 catch (Exception ex) { Monitor.Log($"Temporary file cleanup warning: {ex.Message}", LogLevel.Warn); }
+                try
+                {
+                    if (item.CreatedDirectory && Directory.Exists(item.ParentDirectory) &&
+                        !Directory.EnumerateFileSystemEntries(item.ParentDirectory).Any())
+                        Directory.Delete(item.ParentDirectory);
+                }
+                catch (Exception ex) { Monitor.Log($"Empty staging directory cleanup warning: {ex.Message}", LogLevel.Warn); }
             }
         }
     }
