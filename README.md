@@ -24,9 +24,4 @@ After SMAPI reports success, restart the game and load your existing farm. The l
 
 GitHub Actions uses the official `Pathoschild/SMAPI-ModBuildWorkflow` to build against .NET 6 reference assemblies and produce an installable ZIP. The final ZIP is intentionally limited to `manifest.json` and `SVERussianInstaller.dll`; translation JSON resources are embedded in the DLL.
 
-The resource files must be present at:
-
-- `Installer/Resources/cp.ru.json`
-- `Installer/Resources/code.ru.json`
-
-They are provided in the companion `SVE_RU_1.15.11_assets.zip` package.
+The companion `SVE_RU_1.15.11_assets.zip` contains both resource files at their exact project paths. Upload that ZIP to the repository root on the `work/smapi-installer` branch; the workflow unpacks it before building.
