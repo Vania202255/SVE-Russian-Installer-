@@ -3,7 +3,7 @@
     <TargetFramework>net6.0</TargetFramework>
     <RootNamespace>SVERussianInstaller</RootNamespace>
     <AssemblyName>SVERussianInstaller</AssemblyName>
-    <Version>1.0.2</Version>
+    <Version>1.0.4</Version>
     <EnableModDeploy>false</EnableModDeploy>
     <EnableModZip>true</EnableModZip>
     <ModFolderName>SVE Russian Translation Installer</ModFolderName>
