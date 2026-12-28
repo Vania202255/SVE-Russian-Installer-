@@ -1,0 +1,35 @@
+name: Build SVE Russian Installer
+on:
+  push:
+    branches: ["main", "work/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up SMAPI build environment (.NET 6 + reference assemblies)
+        uses: Pathoschild/SMAPI-ModBuildWorkflow/add-build-environment@v1
+      - name: Build installer and ZIP
+        run: dotnet build Installer/SVERussianInstaller.csproj --configuration Release
+      - name: Verify installer ZIP contents
+        shell: bash
+        run: |
+          set -euo pipefail
+          zip_file=$(find _releases -maxdepth 1 -type f -name '*.zip' -print -quit)
+          test -n "$zip_file"
+          unzip -Z1 "$zip_file" | sort > /tmp/zip-contents.txt
+          cat /tmp/zip-contents.txt
+          grep -qx 'SVE Russian Translation Installer/manifest.json' /tmp/zip-contents.txt
+          grep -qx 'SVE Russian Translation Installer/SVERussianInstaller.dll' /tmp/zip-contents.txt
+          test "$(wc -l < /tmp/zip-contents.txt)" -eq 2
+      - name: Upload installable ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: SVE-Russian-Installer
+          path: _releases/*.zip
+          if-no-files-found: error
