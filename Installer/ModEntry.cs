@@ -72,9 +72,13 @@ internal sealed class ModEntry : Mod
             if (json.RootElement.ValueKind != JsonValueKind.Object || bytes.Length == 0 || bytes.Length > 8 * 1024 * 1024)
                 throw new InvalidDataException($"Embedded translation is invalid for {target.Folder}.");
 
+            int translationKeyCount = json.RootElement.EnumerateObject().Count();
+            if (target.Folder == "[CP] Grandpa's Farm" && translationKeyCount != 91)
+                throw new InvalidDataException($"Grandpa's Farm translation must contain all 91 localization keys; found {translationKeyCount}.");
+
             validated.Add((target, destination, bytes));
             string status = File.Exists(destination) ? "existing ru.json" : "new ru.json will be created";
-            Monitor.Log($"Validated {id} {version}; {status}.", LogLevel.Info);
+            Monitor.Log($"Validated {id} {version}; {translationKeyCount} Russian keys; {status}.", LogLevel.Info);
         }
 
         var staged = new List<Prepared>();
