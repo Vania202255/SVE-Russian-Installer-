@@ -12,6 +12,10 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
+      - name: Verify translation resources are present
+        run: |
+          test -s Installer/Resources/cp.ru.json || { echo "::error::Missing Installer/Resources/cp.ru.json; add the two files from SVE_RU_1.15.11_assets.zip."; exit 1; }
+          test -s Installer/Resources/code.ru.json || { echo "::error::Missing Installer/Resources/code.ru.json; add the two files from SVE_RU_1.15.11_assets.zip."; exit 1; }
       - name: Set up SMAPI build environment (.NET 6 + reference assemblies)
         uses: Pathoschild/SMAPI-ModBuildWorkflow/add-build-environment@v1
       - name: Build installer and ZIP
